@@ -8,7 +8,7 @@ int main(){
     auto mpc = new Regulator::MPC();
 
     mj->InitMujoco();
-    mj->SimStart();      // 必须先创建 GL 上下文，再初始化 Viewer
+    mj->SimStart();     
     mj->InitViewer();
 
     mpc->loadConfig("../config/mpc.yaml");

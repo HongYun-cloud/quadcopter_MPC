@@ -42,10 +42,9 @@ namespace Regulator{
             powA *= Ad;
         }
         
-        // C 矩阵: 控制序列 U -> 状态轨迹 X 的映射
 
         C.setZero();
-        for(int row = 1; row <= N; row++)           // 包括 x_N
+        for(int row = 1; row <= N; row++)           
         {
             for(int col = 0; col < row; col++)    
             {
@@ -132,35 +131,34 @@ namespace Regulator{
         int n_var = nu * N;       // 优化变量数
         int n_con = nu * N;       // 约束数
 
-        // 1. 稠密 -> 稀疏矩阵转换 (OsqpEigen 要求 Eigen::SparseMatrix)
+
         Eigen::SparseMatrix<double> H_sparse = qpMatrix->H.sparseView();
         Eigen::SparseMatrix<double> A_sparse(n_con, n_var);
-        A_sparse.setIdentity();   // 单位约束矩阵 (每个变量独立约束)
+        A_sparse.setIdentity();  
 
-        // 2. 梯度向量 (稠密 -> double 类型)
+
         Eigen::VectorXd gradient = (qpMatrix->E.transpose() * controller->data->state).cast<double>();
 
-        // 3. 约束边界 (double 类型)
+
         Eigen::VectorXd boundL = Eigen::VectorXd::Constant(n_con, -INFINITY);
         Eigen::VectorXd boundU = Eigen::VectorXd::Constant(n_con,  INFINITY);
 
-        // 4. 设置 QP 问题维度
+
         solver.settings()->setVerbosity(false);
         solver.data()->setNumberOfVariables(n_var);
         solver.data()->setNumberOfConstraints(n_con);
 
-        // 5. 设置 QP 矩阵和向量 (必须是稀疏矩阵 + c_float 向量)
+
         solver.data()->setHessianMatrix(H_sparse);
         solver.data()->setGradient(gradient);
         solver.data()->setLinearConstraintsMatrix(A_sparse);
         solver.data()->setLowerBound(boundL);
         solver.data()->setUpperBound(boundU);
 
-        // 6. 初始化和求解
+
         solver.initSolver();
         solver.solveProblem();
 
-        // 7. 获取最优控制输入
         Eigen::VectorXd optimalU = solver.getSolution();
         controller->data->control = optimalU.head(nu).cast<double>();
     }

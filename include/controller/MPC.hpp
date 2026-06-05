@@ -18,7 +18,7 @@ class MPC{
             qpMatrix = new QPMatrices();
             params   = new ModelPARAMS();
 
-            // 四旋翼物理参数 (Crazyflie 2.0 参考值)
+            
             params->mass = 0.027;
             params->I << 1.4e-5, 0.0,     0.0,
                          0.0,     1.4e-5, 0.0,
@@ -39,9 +39,9 @@ class MPC{
         
         ~MPC(){
 
-            delete controller->config;   // 先释放成员
+            delete controller->config;  
             delete controller->data;
-            delete controller;           // 再释放 controller 自身
+            delete controller;           
             delete params;
             delete qpMatrix;
         }

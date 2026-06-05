@@ -66,7 +66,7 @@ void MJCSIM::SIM::Loop(Eigen::Vector4d &f){
 
 void MJCSIM::SIM::SimStart(){
 
-    // ===== GLFW 初始化 =====
+    // ===== GLFW  =====
     if (!window) {
         glfwInit();
         window = glfwCreateWindow(1200, 900, "MuJoCo", NULL, NULL);
@@ -78,14 +78,12 @@ void MJCSIM::SIM::SimStart(){
         glfwSetCursorPosCallback(window, cursorPosCallback);
         glfwSetScrollCallback(window, scrollCallback);
 
-        // Mouse mode: disable cursor (uncomment for FPS-style)
-        // glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     }
 }
 
 // ====================== Mouse / Camera Callbacks ======================
 
-// Static mouse button callback
+
 void MJCSIM::SIM::mouseButtonCallback(GLFWwindow* window, int button, int action, int mods){
     SIM* sim = static_cast<SIM*>(glfwGetWindowUserPointer(window));
     if (!sim) return;
@@ -99,13 +97,13 @@ void MJCSIM::SIM::mouseButtonCallback(GLFWwindow* window, int button, int action
     else if (button == GLFW_MOUSE_BUTTON_MIDDLE)
         sim->mouse_middle = pressed;
 
-    // Record drag-start position on press so first delta is near zero
+
     if (pressed) {
         glfwGetCursorPos(window, &sim->last_mouse_x, &sim->last_mouse_y);
     }
 }
 
-// Static cursor position callback — orbits with left, pans with right
+
 void MJCSIM::SIM::cursorPosCallback(GLFWwindow* window, double xpos, double ypos){
     SIM* sim = static_cast<SIM*>(glfwGetWindowUserPointer(window));
     if (!sim) return;
@@ -113,26 +111,26 @@ void MJCSIM::SIM::cursorPosCallback(GLFWwindow* window, double xpos, double ypos
     double dx = xpos - sim->last_mouse_x;
     double dy = ypos - sim->last_mouse_y;
 
-    // === Left drag: orbit camera ===
+
     if (sim->mouse_left) {
         sim->cam.azimuth   -= dx * 0.3;
         sim->cam.elevation -= dy * 0.3;
-        // Clamp elevation to avoid gimbal lock
+
         if (sim->cam.elevation >  89.0) sim->cam.elevation =  89.0;
         if (sim->cam.elevation < -89.0) sim->cam.elevation = -89.0;
     }
 
-    // === Right drag: pan (translate lookat in camera plane) ===
+
     if (sim->mouse_right) {
         double az = sim->cam.azimuth   * M_PI / 180.0;
         double el = sim->cam.elevation * M_PI / 180.0;
 
-        // Camera basis in world frame
-        double rx =  std::sin(az);                   // right (horizontal)
+
+        double rx =  std::sin(az);                  
         double ry = -std::cos(az);
         double rz =  0.0;
 
-        double ux = -std::sin(el) * std::cos(az);    // up
+        double ux = -std::sin(el) * std::cos(az);    
         double uy = -std::sin(el) * std::sin(az);
         double uz =  std::cos(el);
 
@@ -147,7 +145,6 @@ void MJCSIM::SIM::cursorPosCallback(GLFWwindow* window, double xpos, double ypos
     sim->last_mouse_y = ypos;
 }
 
-// Static scroll callback — zoom
 void MJCSIM::SIM::scrollCallback(GLFWwindow* window, double xoffset, double yoffset){
     SIM* sim = static_cast<SIM*>(glfwGetWindowUserPointer(window));
     if (!sim) return;
@@ -159,7 +156,6 @@ void MJCSIM::SIM::scrollCallback(GLFWwindow* window, double xoffset, double yoff
     if (sim->cam.distance > 50.0)  sim->cam.distance = 50.0;
 }
 
-// Map mouse x coordinate to cart target position [-1, 1] (legacy)
 double MJCSIM::SIM::getMouseTargetPosition() const {
     double normalized = last_mouse_x / 1200.0;
     return (1.0 - normalized) * 2.0 - 1.0;
