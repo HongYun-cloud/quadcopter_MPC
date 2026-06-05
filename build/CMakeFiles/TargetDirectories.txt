@@ -1,0 +1,3 @@
+/home/hong/Movement_Control/quadcopter_MPC/build/CMakeFiles/quadcopter_MPC.dir
+/home/hong/Movement_Control/quadcopter_MPC/build/CMakeFiles/edit_cache.dir
+/home/hong/Movement_Control/quadcopter_MPC/build/CMakeFiles/rebuild_cache.dir
